@@ -1,4 +1,4 @@
-const CACHE = "nela-shell-v4";
+const CACHE = "nela-shell-v5";
 const SHELL = ["/", "/index.html", "/styles.css", "/local-store.js", "/cloud-store.js", "/app.js", "/manifest.webmanifest", "/nela-icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -33,4 +33,5 @@ self.addEventListener("fetch", (event) => {
     return response;
   })));
 });
+
 
