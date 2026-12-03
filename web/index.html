@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="description" content="A private, local-first personal assistant." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/nela-icon.svg" type="image/svg+xml" />
+    <title>NELA — Your personal assistant</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="brand-name">NELA</span>
+          <button class="icon-button sidebar-close" id="close-sidebar" aria-label="Close menu">×</button>
+        </div>
+        <button class="new-chat" id="new-chat"><span class="plus">＋</span> New chat</button>
+        <div class="side-label">NELA SYSTEMS</div>
+        <nav class="navigation" aria-label="Main navigation">
+          <button class="nav-item active" data-view="chat"><span class="nav-icon">◉</span> Assistant</button>
+          <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span> Notes <span class="nav-count" id="note-count"></span></button>
+          <button class="nav-item" data-view="reminders"><span class="nav-icon">◷</span> Reminders <span class="nav-count" id="reminder-count"></span></button>
+        </nav>
+        <div class="side-bottom">
+          <div class="privacy-card">
+            <div class="privacy-icon">◇</div>
+            <div><strong id="storage-title">Cloud sync is off</strong><p id="storage-caption">This device keeps the offline copy</p><button class="tool-button" id="open-cloud">Set up cloud storage</button><button class="tool-button" id="install-app" hidden>Install NELA</button></div>
+          </div>
+          <div class="profile-row"><div class="avatar">N</div><div><strong>NELA</strong><small>Personal assistant</small></div><span class="profile-menu">···</span></div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="open-sidebar" aria-label="Open menu">☰</button>
+          <div class="mobile-brand">NELA</div>
+          <div class="connection-status"><span class="status-dot" id="status-dot"></span><span id="connection-label">Checking local AI…</span><span class="separator">·</span><span id="model-label">Ollama</span></div>
+          <button class="icon-button top-more" aria-label="More options">···</button>
+        </header>
+
+        <section class="view active" id="chat-view">
+          <div class="chat-scroll" id="chat-scroll">
+            <div class="welcome" id="welcome">
+              <div class="console-kicker"><span class="kicker-line"></span> NELA INTELLIGENCE SYSTEM <span class="console-version">PERSONAL CONSOLE / 01</span></div>
+              <div class="welcome-orb" aria-label="NELA assistant core"><div class="orb-ring ring-outer"></div><div class="orb-ring ring-middle"></div><div class="orb-ring ring-inner"></div><div class="orb-core"></div><i class="orb-spark spark-a"></i><i class="orb-spark spark-b"></i><i class="orb-spark spark-c"></i></div>
+              <p class="eyebrow">SYSTEM STANDING BY</p>
+              <h1>At your service.</h1>
+              <p class="welcome-copy">Your personal intelligence, ready when you are. Ask a question, capture a thought, or set something in motion.</p>
+              <button class="voice-launch" id="activate-voice"><span class="launch-icon">⌁</span><span><b>Talk to NELA</b><small>Start voice input</small></span><span class="launch-arrow">↗</span></button>
+              <div class="system-readouts" aria-label="NELA system status">
+                <div class="readout"><span class="readout-mark core-mark"></span><span class="readout-label">AI CORE</span><b id="core-readout">CHECKING</b></div>
+                <div class="readout"><span class="readout-mark net-mark"></span><span class="readout-label">WEB ACCESS</span><b>OPT-IN</b></div>
+                <div class="readout"><span class="readout-mark memory-mark"></span><span class="readout-label">MEMORY</span><b id="memory-readout">DEVICE CACHE</b></div>
+              </div>
+              <div class="suggestions">
+                <button class="suggestion" data-prompt="Help me plan my day"><span>01</span><b>Plan my day</b><small>Build a clear plan</small><i>↗</i></button>
+                <button class="suggestion" data-action="note"><span>02</span><b>Capture a thought</b><small>Save a note</small><i>↗</i></button>
+                <button class="suggestion" data-action="reminder"><span>03</span><b>Set a reminder</b><small>Keep on track</small><i>↗</i></button>
+              </div>
+              <div class="local-hint"><span class="tiny-lock">◇</span> PRIVATE SESSION <span class="hint-dot">·</span> AI RUNS ON THIS COMPUTER</div>
+            </div>
+            <div class="messages" id="messages" aria-live="polite"></div>
+            <div class="typing-indicator hidden" id="typing"><span></span><span></span><span></span><em>NELA is thinking</em></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="composer" id="composer">
+              <textarea id="message-input" rows="1" placeholder="Message NELA…" aria-label="Message NELA"></textarea>
+              <div class="composer-actions">
+                <div class="composer-left">
+                  <button class="tool-button mic-button" id="voice-button" title="Uses your browser's speech recognition; availability and privacy depend on the browser" aria-label="Start voice dictation"><span class="mic-icon">♩</span><span class="voice-label">Voice</span></button>
+                  <button class="tool-button hidden" id="organize-button" title="Ask NELA to organize the captured transcript"><span>✦</span><span>Organize transcript</span></button>
+                  <button class="tool-button online-toggle" id="online-toggle" aria-pressed="false" title="Search the public web when sending"><span class="globe-icon">◎</span><span>Online</span><span class="toggle-track"><i></i></span></button>
+                </div>
+                <button class="send-button" id="send-button" aria-label="Send message"><span>↑</span></button>
+              </div>
+            </div>
+            <div class="composer-note">NELA can make mistakes. Check important information.</div>
+          </div>
+        </section>
+
+        <section class="view secondary-view" id="notes-view">
+          <div class="page-heading"><p class="eyebrow">YOUR SPACE</p><h1>Notes</h1><p>Ideas and lesson notes, synced to Supabase when cloud storage is connected; cached here for offline use.</p></div>
+          <form class="entry-card" id="note-form"><textarea id="note-input" rows="3" placeholder="Write a note…"></textarea><div class="entry-footer"><span id="note-feedback">Saved privately on this device.</span><button class="primary-button" type="submit">Save note <span>↑</span></button></div></form>
+          <div class="list-heading"><strong>Saved notes</strong><span id="notes-subtitle"></span></div>
+          <div class="saved-list" id="notes-list"></div>
+        </section>
+
+        <section class="view secondary-view" id="reminders-view">
+          <div class="page-heading"><p class="eyebrow">YOUR SPACE</p><h1>Reminders</h1><p>Reminder data syncs to Supabase when connected. Alerts appear while this app is open and browser alerts are enabled.</p></div>
+          <form class="entry-card reminder-form" id="reminder-form"><input id="reminder-input" type="text" placeholder="What should I remind you about?" required /><div class="entry-footer"><input id="reminder-date" type="datetime-local" required /><button class="tool-button" id="enable-alerts" type="button">Enable browser alerts</button><button class="primary-button" type="submit">Add reminder <span>↑</span></button></div></form>
+          <div class="list-heading"><strong>Coming up</strong><span id="reminders-subtitle"></span></div>
+          <div class="saved-list" id="reminders-list"></div>
+        </section>
+      </main>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="mobile-scrim" id="scrim"></div>
+      <div class="modal-layer hidden" id="cloud-dialog">
+        <section class="cloud-dialog" role="dialog" aria-modal="true" aria-labelledby="cloud-title">
+          <button class="icon-button cloud-close" id="close-cloud" aria-label="Close cloud storage settings">×</button>
+          <p class="eyebrow">NELA STORAGE</p>
+          <h2 id="cloud-title">Your data, synced</h2>
+          <p class="cloud-intro">Supabase keeps your NELA history, notes, and reminders available across devices. A small on-device cache keeps recent data available offline.</p>
+          <div class="cloud-status" id="cloud-status" role="status">Cloud storage is not configured.</div>
+          <form id="cloud-config-form" class="cloud-form">
+            <label>Supabase project URL<input id="supabase-url" type="url" autocomplete="url" required /></label>
+            <label>Publishable key<input id="supabase-key" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_… or legacy anon key" required /></label>
+            <button class="primary-button" type="submit">Save connection</button>
+          </form>
+          <form id="cloud-signin-form" class="cloud-form">
+            <label>Email for sign-in link<input id="cloud-email" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+            <button class="primary-button" type="submit">Email me a sign-in link</button>
+          </form>
+          <div class="cloud-actions"><button class="tool-button" id="sync-cloud">Sync now</button><button class="tool-button" id="signout-cloud">Sign out of cloud</button></div>
+          <p class="cloud-footnote">Use the project's publishable key from Supabase Settings → API Keys. Never enter a service-role or secret key here. Cloud sync starts after you sign in and run the database migrations. Add the app's current URL under Supabase Auth → URL Configuration → Redirect URLs for email links to return here.</p>
+        </section>
+      </div>
+    </div>
+    <script src="/local-store.js" defer></script>
+    <script src="/cloud-store.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
+
