@@ -7,7 +7,7 @@ const api = async (path, options = {}) => {
       headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     });
   } catch {
-    throw new Error("NELA's laptop server is not reachable. On your phone, sign in and turn on Online search.");
+    throw new Error("NELA's laptop server is not reachable. On your phone, sign in to search the web.");
   }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
@@ -19,8 +19,6 @@ const messages = $("#messages");
 const welcome = $("#welcome");
 const typing = $("#typing");
 const sendButton = $("#send-button");
-const onlineButton = $("#online-toggle");
-let onlineMode = false;
 let toastTimer;
 let installPrompt = null;
 const DEFAULT_CONVERSATION = "10000000-0000-4000-8000-000000000001";
@@ -144,7 +142,15 @@ async function loadStatus() {
 async function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled) return;
-  if (onlineMode && !window.nelaCloud.ready()) {
+  const localHost = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const explicitOnlineSearch = /^\/online(?:\s|$)/i.test(text);
+  const onlineRequest = explicitOnlineSearch || !localHost;
+  const searchQuery = explicitOnlineSearch ? text.replace(/^\/online\s*/i, "").trim() : text;
+  if (explicitOnlineSearch && !searchQuery) {
+    toast("Add a question after /online to search the web.");
+    return;
+  }
+  if (onlineRequest && !window.nelaCloud.ready()) {
     openCloudDialog();
     updateCloudStatus("Sign in with your email to use online search and cloud sync.");
     toast("Sign in to NELA to search online.");
@@ -156,17 +162,14 @@ async function sendMessage() {
   sendButton.disabled = true;
   typing.classList.remove("hidden");
   try {
-    await window.nelaStore.addMessage(conversationId, "user", text, onlineMode);
+    await window.nelaStore.addMessage(conversationId, "user", text, onlineRequest);
     const [history, notes] = await Promise.all([
       window.nelaStore.messages(conversationId), window.nelaStore.notes(),
     ]);
     let result;
-    if (onlineMode) {
-      result = await window.nelaCloud.searchOnline(text);
+    if (onlineRequest) {
+      result = await window.nelaCloud.searchOnline(searchQuery);
     } else {
-      if (!window.nelaCloud.ready() && !["localhost", "127.0.0.1"].includes(location.hostname)) {
-        throw new Error("Local AI runs on the laptop. Sign in to NELA cloud and turn on Online search here.");
-      }
       result = await api("/api/chat", {
         method: "POST",
         body: JSON.stringify({
@@ -179,10 +182,10 @@ async function sendMessage() {
       });
     }
     const answer = result.answer || "No search results were found.";
-    await window.nelaStore.addMessage(conversationId, "assistant", answer, onlineMode);
-    showMessage("assistant", answer, onlineMode ? "Supabase web search · saved to your cloud history" : "Local AI · works offline");
+    await window.nelaStore.addMessage(conversationId, "assistant", answer, onlineRequest);
+    showMessage("assistant", answer, onlineRequest ? "Web search · saved to your cloud history" : "Local AI · works offline");
     if (window.nelaCloud.ready()) await syncCloud(true);
-    else if (onlineMode) updateCloudStatus("This search is saved on this device. Sign in to keep its history in Supabase.");
+    else if (onlineRequest) updateCloudStatus("This search is saved on this device. Sign in to keep its history in Supabase.");
   } catch (error) {
     showMessage("assistant", `I couldn't complete that: ${error.message}`);
   } finally {
@@ -263,16 +266,6 @@ document.querySelectorAll(".suggestion[data-prompt]").forEach((item) => item.add
 }));
 document.querySelectorAll(".suggestion[data-action]").forEach((item) => item.addEventListener("click", () => setView(item.dataset.action === "note" ? "notes" : "reminders")));
 $("#activate-voice").addEventListener("click", () => $("#voice-button").click());
-$("#online-toggle").addEventListener("click", () => {
-  if (!onlineMode && !window.nelaCloud.ready()) {
-    openCloudDialog();
-    updateCloudStatus("Sign in with your email to turn on online search and cloud sync.");
-    return;
-  }
-  onlineMode = !onlineMode;
-  onlineButton.setAttribute("aria-pressed", String(onlineMode));
-  toast(onlineMode ? "Online search is on." : "Using local AI on the laptop.");
-});
 $("#open-sidebar").addEventListener("click", openSidebar);
 $("#close-sidebar").addEventListener("click", closeSidebar);
 $("#scrim").addEventListener("click", closeSidebar);

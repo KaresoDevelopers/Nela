@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="description" content="A private, local-first personal assistant." />
-    <link rel="manifest" href="./manifest.webmanifest?v=9" />
-    <link rel="icon" href="./nela-icon.svg?v=9" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest?v=10" />
+    <link rel="icon" href="./nela-icon.svg?v=10" type="image/svg+xml" />
     <title>NELA — Your personal assistant</title>
-    <link rel="stylesheet" href="./styles.css?v=9" />
+    <link rel="stylesheet" href="./styles.css?v=10" />
   </head>
   <body>
     <div class="app-shell">
@@ -75,12 +75,11 @@
                 <div class="composer-left">
                   <button class="tool-button mic-button" id="voice-button" title="Uses your browser's speech recognition; availability and privacy depend on the browser" aria-label="Start voice dictation"><span class="mic-icon">♩</span><span class="voice-label">Voice</span></button>
                   <button class="tool-button hidden" id="organize-button" title="Ask NELA to organize the captured transcript"><span>✦</span><span>Organize transcript</span></button>
-                  <button class="tool-button online-toggle" id="online-toggle" aria-pressed="false" title="Search the public web when sending"><span class="globe-icon">◎</span><span>Online</span><span class="toggle-track"><i></i></span></button>
                 </div>
                 <button class="send-button" id="send-button" aria-label="Send message"><span>↑</span></button>
               </div>
             </div>
-            <div class="composer-note">NELA can make mistakes. Check important information.</div>
+            <div class="composer-note">Ask normally for local AI, or start with <code>/online</code> to search the web. Web search requires sign-in.</div>
           </div>
         </section>
 
@@ -124,9 +123,9 @@
         </section>
       </div>
     </div>
-    <script src="./local-store.js?v=9" defer></script>
-    <script src="./cloud-store.js?v=9" defer></script>
-    <script src="./app.js?v=9" defer></script>
+    <script src="./local-store.js?v=10" defer></script>
+    <script src="./cloud-store.js?v=10" defer></script>
+    <script src="./app.js?v=10" defer></script>
   </body>
 </html>
 

@@ -119,12 +119,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .mic-icon { color: #d0d0d3; font-size: 13px; }
 .mic-button.listening { color: #ffb1b4; background: #351a1d; }
 .mic-button.listening .mic-icon { color: var(--accent); }
-.online-toggle[aria-pressed=true] { background: #222225; color: var(--ink); }
-.globe-icon { font-size: 13px; }
-.toggle-track { width: 22px; height: 12px; background: #3c3c41; border-radius: 10px; display: block; position: relative; margin-left: 1px; }
-.toggle-track i { position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; background: #d8d8db; border-radius: 50%; transition: transform .15s; }
-.online-toggle[aria-pressed=true] .toggle-track { background: var(--accent); }
-.online-toggle[aria-pressed=true] .toggle-track i { transform: translateX(10px); background: white; }
 .send-button { width: 29px; height: 29px; border: 0; border-radius: 7px; background: var(--accent); color: white; font-size: 18px; display: grid; place-items: center; transition: background .15s; }
 .send-button:hover { background: #f34047; }
 .send-button:disabled { opacity: .5; cursor: wait; }
@@ -246,7 +240,6 @@ body, .app-shell { background: radial-gradient(ellipse at 64% 38%,#0a1a24 0,#050
 .composer:focus-within { border-color: #378497; box-shadow: 0 0 0 1px #53d9ed20,0 0 24px #53d9ed08; }
 .send-button { background: #117a91; }
 .send-button:hover { background: #159ab4; }
-.online-toggle[aria-pressed=true] .toggle-track { background: #169bb1; }
 .entry-card, .saved-item { background: #09151e; border-color: #193541; }
 .primary-button { background: #117a91; }
 .primary-button:hover { background: #159ab4; }
