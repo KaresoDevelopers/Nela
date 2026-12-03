@@ -175,10 +175,10 @@
     async pruneCache() {
       const [messages, notes, reminders] = await Promise.all([all("messages"), all("notes"), all("reminders")]);
       const newest = (items) => items.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
-      for (const item of newest(messages).slice(200)) await remove("messages", item.id);
-      for (const item of newest(notes).slice(100)) await remove("notes", item.id);
+      for (const item of newest(messages).slice(20)) await remove("messages", item.id);
+      for (const item of newest(notes).slice(10)) await remove("notes", item.id);
       const completed = newest(reminders.filter((item) => item.completed));
-      for (const item of completed.slice(40)) await remove("reminders", item.id);
+      for (const item of completed) await remove("reminders", item.id);
     },
     async reassignConversation(from, to) {
       for (const item of await all("messages")) {
@@ -216,4 +216,5 @@
 
   window.nelaStore = api;
 })();
+
 
