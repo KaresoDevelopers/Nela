@@ -13,22 +13,21 @@ NELA is a personal assistant written in Python with an installable web app. The 
 - One-click transcript handoff to NELA for organized study notes
 - Save assistant responses directly into Notes
 - Browser reminders while the app is open, with optional browser notification permission
-- Online/offline chat toggle
-- Optional free public web answers with source links
-- Direct reading and summarizing of public web pages
+- Local chat with opt-in `/online` web search on the laptop
+- Hosted web search with source links after sign-in (no AI model runs on the hosted page)
 - Chat history that remains available after restarting NELA
 - Keyword search across chats, notes, and profile memories
 - Saved notes, with relevant keyword matches added to NELA's context
 - Local reminders that notify in the terminal while NELA is running; overdue reminders appear when NELA is started again
 - Profile memories that are injected into chat context
 
-Search across saved NELA data is keyword-based. Regular chat uses Ollama on this computer and works offline. The web app can search public websites through DuckDuckGo and save online-search prompts and answers to the signed-in Supabase account. Configure cloud sync in the app first; until it is connected, chat, notes, and reminders remain local. The app keeps a limited device cache for offline access. Public pages that require sign-in or JavaScript may not work, and private social-media APIs are not connected. Browser speech recognition may require an internet connection. Browser reminders only alert while the app is open. The current interface does not yet read phone notifications, send messages, connect to calendars or Notion, or pair with the pendant. Those features need an Android app and explicit phone permissions.
+Search across saved NELA data is keyword-based. Regular chat uses Ollama on this computer and works offline. The web app searches public sites through DuckDuckGo and falls back to Wikipedia search when DuckDuckGo is unavailable; results are excerpts and links, not a model-generated conversational answer. Configure cloud sign-in in the app first; until connected, online search and cloud sync are unavailable. The app keeps a limited device cache for offline access. Public pages that require sign-in or JavaScript may not work, and private social-media APIs are not connected. Browser speech recognition may require an internet connection. Browser reminders only alert while the app is open. The current interface does not yet read phone notifications, send messages, connect to calendars or Notion, or pair with the pendant. Those features need an Android app and explicit phone permissions.
 
 ## Cloud storage
 
 The web app syncs chats, web-search prompts and answers, notes, and reminders to Supabase after sign-in. Row-level security restricts records to their owner. When internet returns while NELA is open, it retries pending sync, uploads records in small batches, then clears older local copies. The offline cache keeps the latest 20 messages, 10 notes, and pending reminders; the full history remains in Supabase. The existing Nova project URL and browser-safe publishable key are preconfigured in the web app.
 
-The hosted `nela-search` Supabase Edge Function powers the web app's **Online** button. It returns search excerpts and source links; it does not run a language model. Regular AI replies still use Ollama on the laptop. GitHub Pages publishes the `web` folder at `https://karesodevelopers.github.io/Nela/`; the page can be opened on a phone, and signed-in web searches and cloud storage work from there. Add that URL to Supabase Auth's allowed redirect URLs before email sign-in. Local Ollama replies still require NELA to run on the laptop. Supabase does not host this website or run your Ollama model. Only use a publishable key in the browser; never use a service-role or secret key.
+The hosted `nela-search` Supabase Edge Function serves web searches from the hosted app; on the laptop, prefix a prompt with `/online` to search. It returns search excerpts and source links rather than a model-generated answer. DuckDuckGo is the primary source, with Wikipedia search as a fallback when DuckDuckGo is unavailable. Regular AI replies use Ollama on the laptop. GitHub Pages publishes the `web` folder at `https://karesodevelopers.github.io/Nela/`; the page can be opened on a phone, and signed-in web searches and cloud storage work from there. Add that URL to Supabase Auth's allowed redirect URLs before email sign-in. Local Ollama replies still require NELA to run on the laptop. Supabase does not host this website or run your Ollama model. Only use a publishable key in the browser; never use a service-role or secret key.
 
 Free cloud tiers have limits and may not support high usage indefinitely. A subscription-free product can instead rely on local processing, costs covered in the one-time hardware price, customer-owned infrastructure, or optional cloud features.
 

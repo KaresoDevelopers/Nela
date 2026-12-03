@@ -54,6 +54,30 @@ function extractResults(html: string) {
   return results;
 }
 
+async function searchWikipedia(query: string) {
+  const url = new URL("https://en.wikipedia.org/w/api.php");
+  url.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    formatversion: "2",
+    list: "search",
+    srnamespace: "0",
+    srlimit: "5",
+    srsearch: query,
+  }).toString();
+  const response = await fetch(url, {
+    headers: { "User-Agent": "NELA/1.0 (https://karesodevelopers.github.io/Nela/)" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error(`Wikipedia search returned ${response.status}.`);
+  const payload = await response.json();
+  return (payload?.query?.search || []).map((item: { title?: string; snippet?: string }) => ({
+    title: item.title || "Wikipedia result",
+    snippet: decodeHtml(item.snippet || ""),
+    url: `https://en.wikipedia.org/wiki/${encodeURIComponent((item.title || "").replace(/ /g, "_"))}`,
+  }));
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return respond({ error: "Use POST for web search." }, 405);
@@ -81,13 +105,19 @@ Deno.serve(async (request) => {
   if (!query) return respond({ error: "Type a question to search for." }, 400);
 
   try {
-    const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-    const searchResponse = await fetch(searchUrl, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; NELA/1.0; +https://nela.app)" },
-      signal: AbortSignal.timeout(12_000),
-    });
-    if (!searchResponse.ok) throw new Error(`Search provider returned ${searchResponse.status}.`);
-    const results = extractResults(await searchResponse.text());
+    let results: Array<{ title: string; url: string; snippet: string }> = [];
+    try {
+      const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+      const searchResponse = await fetch(searchUrl, {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; NELA/1.0; +https://nela.app)" },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!searchResponse.ok) throw new Error(`Search provider returned ${searchResponse.status}.`);
+      results = extractResults(await searchResponse.text());
+    } catch (error) {
+      console.warn("DuckDuckGo search unavailable; trying the factual-search fallback.", error);
+    }
+    if (!results.length) results = await searchWikipedia(query);
     if (!results.length) {
       return respond({ answer: `I couldn't find web results for “${query}”. Try a shorter or more specific search.`, online: true, results: [] });
     }
@@ -99,6 +129,6 @@ Deno.serve(async (request) => {
     return respond({ answer, online: true, results });
   } catch (error) {
     console.error("NELA search failed:", error);
-    return respond({ error: "NELA couldn't reach the web search service. Try again in a moment." }, 502);
+    return respond({ error: "NELA's web search services are temporarily unavailable. Try again in a moment." }, 502);
   }
 });

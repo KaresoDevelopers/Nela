@@ -19,6 +19,7 @@ const messages = $("#messages");
 const welcome = $("#welcome");
 const typing = $("#typing");
 const sendButton = $("#send-button");
+const runningLocally = ["localhost", "127.0.0.1"].includes(location.hostname);
 let toastTimer;
 let installPrompt = null;
 const DEFAULT_CONVERSATION = "10000000-0000-4000-8000-000000000001";
@@ -71,6 +72,10 @@ function updateCloudStatus(message = "") {
     title.textContent = "Cloud sync connected";
     caption.textContent = "Offline copy stays on this device";
     if (memoryReadout) memoryReadout.textContent = "CLOUD + CACHE";
+    $("#model-label").textContent = runningLocally ? "Ollama + web search" : "Web search · no AI model";
+    $("#composer-note").textContent = runningLocally
+      ? "Ask normally for local AI, or start with /online to search the web."
+      : "This hosted page searches the web after sign-in. Local AI runs on your laptop.";
     if (status) {
       status.textContent = message || "Connected as " + email + ". Cloud sync is active.";
       status.className = "cloud-status" + (message.startsWith("Cloud sync needs attention:") ? " warning" : " connected");
@@ -79,6 +84,9 @@ function updateCloudStatus(message = "") {
     title.textContent = configured ? "Sign in to enable cloud sync" : "Cloud sync is off";
     caption.textContent = "This device keeps the offline copy";
     if (memoryReadout) memoryReadout.textContent = "DEVICE CACHE";
+    $("#composer-note").textContent = runningLocally
+      ? "Ask normally for local AI, or start with /online to search the web."
+      : "On this hosted page, sign in to search the web. Local AI runs on your laptop.";
     if (status) {
       status.textContent = message || (configured ? "Project connected. Sign in to sync your NELA data." : "Add the project publishable key, then sign in.");
       status.className = "cloud-status warning";
@@ -142,9 +150,8 @@ async function loadStatus() {
 async function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled) return;
-  const localHost = ["localhost", "127.0.0.1"].includes(location.hostname);
   const explicitOnlineSearch = /^\/online(?:\s|$)/i.test(text);
-  const onlineRequest = explicitOnlineSearch || !localHost;
+  const onlineRequest = explicitOnlineSearch || !runningLocally;
   const searchQuery = explicitOnlineSearch ? text.replace(/^\/online\s*/i, "").trim() : text;
   if (explicitOnlineSearch && !searchQuery) {
     toast("Add a question after /online to search the web.");
