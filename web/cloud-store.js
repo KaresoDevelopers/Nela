@@ -1,13 +1,21 @@
 (() => {
   const DEFAULT_URL = "https://sgmbwcoejqeychtwhnbk.supabase.co";
+  // Supabase publishable keys are designed for browser apps. RLS limits each
+  // signed-in user to their own rows; never put a secret/service-role key here.
+  const DEFAULT_KEY = "sb_publishable_Qp1qGKejnvvj2xjHqv9dBA_ZGykmvKf";
   const CONFIG_KEY = "nela-cloud-config";
   const SESSION_KEY = "nela-cloud-session";
   const cleanUrl = (url) => String(url || "").trim().replace(/\/+$/, "");
   const validUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
 
   function config() {
-    try { return JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}"); }
-    catch { return {}; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
+      return {
+        url: cleanUrl(saved.url || DEFAULT_URL),
+        key: String(saved.key || DEFAULT_KEY).trim(),
+      };
+    } catch { return { url: DEFAULT_URL, key: DEFAULT_KEY }; }
   }
   function saveConfig(value) {
     localStorage.setItem(CONFIG_KEY, JSON.stringify({
@@ -86,6 +94,26 @@
     if (response.status === 401 && !retried && await refreshSession()) return request(path, options, true);
     const payload = await response.json().catch(() => null);
     if (!response.ok) throw new Error(payload?.message || payload?.hint || "Cloud request failed (" + response.status + ").");
+    return payload;
+  }
+
+  async function searchOnline(query) {
+    const current = config();
+    if (!ready()) throw new Error("Sign in to NELA cloud storage before using online search.");
+    const token = await accessToken();
+    const response = await fetch(current.url + "/functions/v1/nela-search", {
+      method: "POST",
+      headers: {
+        apikey: current.key,
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.message || payload.error || "NELA's online search service is not deployed yet (" + response.status + ").");
+    }
     return payload;
   }
 
@@ -218,7 +246,7 @@
     return { configured: configured(), signedIn: ready(), user: user() };
   }
 
-  window.nelaCloud = { DEFAULT_URL, config, saveConfig, configured, ready, user, initialize, signIn, signOut, sync };
+  window.nelaCloud = { DEFAULT_URL, config, saveConfig, configured, ready, user, initialize, signIn, signOut, sync, searchOnline };
 })();
 
 

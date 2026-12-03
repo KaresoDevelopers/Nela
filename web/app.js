@@ -1,9 +1,14 @@
 const $ = (selector) => document.querySelector(selector);
 const api = async (path, options = {}) => {
-  const response = await fetch(path, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-  });
+  let response;
+  try {
+    response = await fetch(path, {
+      ...options,
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    });
+  } catch {
+    throw new Error("NELA's laptop server is not reachable. On your phone, sign in and turn on Online search.");
+  }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
   return payload;
@@ -106,6 +111,14 @@ async function loadHistory() {
 }
 
 async function loadStatus() {
+  if (window.nelaCloud?.ready()) {
+    $("#connection-label").textContent = "Cloud connected";
+    $("#model-label").textContent = "Web search · Ollama on laptop";
+    $("#status-dot").classList.add("ready");
+    $("#core-readout").textContent = "NELA CLOUD";
+    $("#core-readout").closest(".readout").classList.remove("engine-down");
+    return;
+  }
   try {
     const status = await api("/api/status");
     $("#connection-label").textContent = status.ollama ? "AI ready" : "AI not connected";
@@ -116,8 +129,9 @@ async function loadStatus() {
     coreReadout.closest(".readout").classList.toggle("engine-ready", Boolean(status.ollama));
     coreReadout.closest(".readout").classList.toggle("engine-down", !status.ollama);
   } catch {
-    $("#connection-label").textContent = "App offline";
-    $("#core-readout").textContent = "APP UNAVAILABLE";
+    $("#connection-label").textContent = "Open on your laptop";
+    $("#model-label").textContent = "Sign in for cloud search";
+    $("#core-readout").textContent = "CLOUD SIGN IN";
     $("#core-readout").closest(".readout").classList.add("engine-down");
   }
 }
@@ -135,18 +149,27 @@ async function sendMessage() {
     const [history, notes] = await Promise.all([
       window.nelaStore.messages(conversationId), window.nelaStore.notes(),
     ]);
-    const result = await api("/api/chat", {
-      method: "POST",
-      body: JSON.stringify({
-        message: text,
-        online: onlineMode,
-        deviceStorage: true,
-        history: history.slice(0, -1).slice(-20).map(({ role, content }) => ({ role, content })),
-        notes: notes.slice(0, 12).map(({ text: note }) => note),
-      }),
-    });
-    await window.nelaStore.addMessage(conversationId, "assistant", result.answer, onlineMode);
-    showMessage("assistant", result.answer, result.online ? "Web search · history saved with this conversation" : "Local AI · works offline");
+    let result;
+    if (onlineMode) {
+      result = await window.nelaCloud.searchOnline(text);
+    } else {
+      if (!window.nelaCloud.ready() && !["localhost", "127.0.0.1"].includes(location.hostname)) {
+        throw new Error("Local AI runs on the laptop. Sign in to NELA cloud and turn on Online search here.");
+      }
+      result = await api("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({
+          message: text,
+          online: false,
+          deviceStorage: true,
+          history: history.slice(0, -1).slice(-20).map(({ role, content }) => ({ role, content })),
+          notes: notes.slice(0, 12).map(({ text: note }) => note),
+        }),
+      });
+    }
+    const answer = result.answer || "No search results were found.";
+    await window.nelaStore.addMessage(conversationId, "assistant", answer, onlineMode);
+    showMessage("assistant", answer, onlineMode ? "Supabase web search · saved to your cloud history" : "Local AI · works offline");
     if (window.nelaCloud.ready()) await syncCloud(true);
     else if (onlineMode) updateCloudStatus("This search is saved on this device. Sign in to keep its history in Supabase.");
   } catch (error) {
@@ -232,7 +255,7 @@ $("#activate-voice").addEventListener("click", () => $("#voice-button").click())
 $("#online-toggle").addEventListener("click", () => {
   onlineMode = !onlineMode;
   onlineButton.setAttribute("aria-pressed", String(onlineMode));
-  toast(onlineMode ? "Online search is on for your next message." : "Using local AI for your next message.");
+  toast(onlineMode ? "Web search is on. Sign in to NELA cloud first." : "Using local AI on the laptop.");
 });
 $("#open-sidebar").addEventListener("click", openSidebar);
 $("#close-sidebar").addEventListener("click", closeSidebar);

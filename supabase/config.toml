@@ -1,0 +1,4 @@
+project_id = "sgmbwcoejqeychtwhnbk"
+
+[functions.nela-search]
+verify_jwt = true

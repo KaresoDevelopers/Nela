@@ -1,5 +1,5 @@
-const CACHE = "nela-shell-v5";
-const SHELL = ["/", "/index.html", "/styles.css", "/local-store.js", "/cloud-store.js", "/app.js", "/manifest.webmanifest", "/nela-icon.svg"];
+const CACHE = "nela-shell-v7";
+const SHELL = ["/", "/index.html", "/styles.css?v=7", "/local-store.js?v=7", "/cloud-store.js?v=7", "/app.js?v=7", "/manifest.webmanifest?v=7", "/nela-icon.svg?v=7"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
