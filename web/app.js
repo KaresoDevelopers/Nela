@@ -85,7 +85,7 @@ async function syncCloud(quiet = true) {
   }
   try {
     await window.nelaCloud.sync();
-    updateCloudStatus("Synced. Your cloud data is up to date.");
+    updateCloudStatus("Synced to Supabase. Older local copies cleared; recent data remains available offline.");
     return true;
   } catch (error) {
     updateCloudStatus("Cloud sync needs attention: " + error.message);
@@ -439,6 +439,12 @@ setInterval(checkDueReminders, 15_000);
 setInterval(() => syncCloud(true), 60_000);
 checkDueReminders();
 window.addEventListener("online", () => syncCloud(true));
+window.addEventListener("focus", () => {
+  if (navigator.onLine) syncCloud(true);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && navigator.onLine) syncCloud(true);
+});
 
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
@@ -457,4 +463,5 @@ $("#install-app")?.addEventListener("click", async () => {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/service-worker.js").catch(() => {});
 }
+
 
