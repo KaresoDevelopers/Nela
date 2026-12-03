@@ -7,7 +7,7 @@ NELA is a personal assistant written in Python with an installable web app. The 
 - Local text chat through Ollama
 - Installable NELA web app with an offline-cached interface
 - Supabase account storage for chats, web-search history, notes, and reminders after the project is configured and the user signs in
-- A compact IndexedDB cache (latest 200 messages, 100 notes, and recent reminders) for offline use
+- A compact IndexedDB cache (latest 20 messages, 10 notes, and pending reminders) for offline use
 - Offline edits queued on the device and synchronized after connectivity returns
 - Browser voice dictation and continuous English transcription when supported by the browser
 - One-click transcript handoff to NELA for organized study notes
@@ -26,7 +26,7 @@ Search across saved NELA data is keyword-based. Regular chat uses Ollama on this
 
 ## Cloud storage
 
-The web app syncs chats, web-search prompts and answers, notes, and reminders to the configured Supabase account. Row-level security restricts records to their owner. The browser keeps a compact offline cache (up to 200 recent messages, 100 notes, and recent reminders) and syncs edits after reconnecting. To connect the existing Nova project, run the SQL files in supabase/migrations in order, open Set up cloud storage in NELA, and enter the project publishable key from Supabase Settings → API Keys. Sign in with the email link. Add the NELA app's deployed URL to Supabase Auth's allowed redirect URLs before using email sign-in from a hosted copy. Only use a publishable key in the browser; never use a service-role or secret key.
+The web app syncs chats, web-search prompts and answers, notes, and reminders to the configured Supabase account. Row-level security restricts records to their owner. When internet returns while NELA is open, it immediately retries pending sync, uploads records in small batches, then clears older local copies. The offline cache keeps the latest 20 messages, 10 notes, and pending reminders; the full history remains in Supabase. To connect the existing Nova project, run the SQL files in supabase/migrations in order, open Set up cloud storage in NELA, and enter the project publishable key from Supabase Settings → API Keys. Sign in with the email link. Add the NELA app's deployed URL to Supabase Auth's allowed redirect URLs before using email sign-in from a hosted copy. Only use a publishable key in the browser; never use a service-role or secret key.
 
 Free cloud tiers have limits and may not support high usage indefinitely. A subscription-free product can instead rely on local processing, costs covered in the one-time hardware price, customer-owned infrastructure, or optional cloud features.
 
@@ -69,4 +69,5 @@ Set the `NELA_MODEL` environment variable before starting if you want to use ano
 - `/help` shows the commands, and `/quit` exits NELA.
 
 The command-line assistant stores data in the project SQLite database. The web app uses Supabase as its main store after it is connected and keeps a limited IndexedDB cache on each device. The original SQLite database remains available for the CLI.
+
 
