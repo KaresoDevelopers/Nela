@@ -130,8 +130,8 @@
   async function pull() {
     const [conversations, messages, notes, reminders] = await Promise.all([
       fetchTable("nela_conversations", "id,user_id,kind,title,created_at,updated_at"),
-      fetchTable("nela_messages", "id,user_id,conversation_id,role,content,online_search,created_at", { order: "created_at.desc", limit: 200 }),
-      fetchTable("nela_notes", "id,user_id,kind,title,content,created_at,updated_at", { order: "created_at.desc", limit: 100 }),
+      fetchTable("nela_messages", "id,user_id,conversation_id,role,content,online_search,created_at", { order: "created_at.desc", limit: 20 }),
+      fetchTable("nela_notes", "id,user_id,kind,title,content,created_at,updated_at", { order: "created_at.desc", limit: 10 }),
       fetchTable("nela_reminders", "id,user_id,text,due_at,completed_at,created_at", { order: "created_at.desc", limit: 200 }),
     ]);
     await window.nelaStore.importCloudData({ conversations, messages, notes, reminders });
@@ -139,12 +139,13 @@
   }
 
   async function upsert(table, rows) {
-    if (!rows.length) return;
-    await request(table + "?on_conflict=id", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify(rows),
-    });
+    for (let offset = 0; offset < rows.length; offset += 100) {
+      await request(table + "?on_conflict=id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(rows.slice(offset, offset + 100)),
+      });
+    }
   }
 
   async function deletePending() {
@@ -219,4 +220,5 @@
 
   window.nelaCloud = { DEFAULT_URL, config, saveConfig, configured, ready, user, initialize, signIn, signOut, sync };
 })();
+
 
