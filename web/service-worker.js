@@ -1,5 +1,7 @@
-const CACHE = "nela-shell-v7";
-const SHELL = ["/", "/index.html", "/styles.css?v=7", "/local-store.js?v=7", "/cloud-store.js?v=7", "/app.js?v=7", "/manifest.webmanifest?v=7", "/nela-icon.svg?v=7"];
+const CACHE = "nela-shell-v8";
+const BASE_PATH = new URL(".", self.location.href).pathname;
+const SHELL = ["", "index.html", "styles.css?v=8", "local-store.js?v=8", "cloud-store.js?v=8", "app.js?v=8", "manifest.webmanifest?v=8", "nela-icon.svg?v=8"]
+  .map((path) => new URL(path, self.location).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -21,9 +23,9 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then((response) => {
       const copy = response.clone();
-      caches.open(CACHE).then((cache) => cache.put("/index.html", copy));
+      caches.open(CACHE).then((cache) => cache.put(new URL("index.html", self.location).href, copy));
       return response;
-    }).catch(() => caches.match("/index.html")));
+    }).catch(() => caches.match(new URL("index.html", self.location).href)));
     return;
   }
 
