@@ -1,6 +1,6 @@
-const CACHE = "nela-shell-v8";
+const CACHE = "nela-shell-v9";
 const BASE_PATH = new URL(".", self.location.href).pathname;
-const SHELL = ["", "index.html", "styles.css?v=8", "local-store.js?v=8", "cloud-store.js?v=8", "app.js?v=8", "manifest.webmanifest?v=8", "nela-icon.svg?v=8"]
+const SHELL = ["", "index.html", "styles.css?v=9", "local-store.js?v=9", "cloud-store.js?v=9", "app.js?v=9", "manifest.webmanifest?v=9", "nela-icon.svg?v=9"]
   .map((path) => new URL(path, self.location).href);
 
 self.addEventListener("install", (event) => {

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="description" content="A private, local-first personal assistant." />
-    <link rel="manifest" href="./manifest.webmanifest?v=8" />
-    <link rel="icon" href="./nela-icon.svg?v=8" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest?v=9" />
+    <link rel="icon" href="./nela-icon.svg?v=9" type="image/svg+xml" />
     <title>NELA — Your personal assistant</title>
-    <link rel="stylesheet" href="./styles.css?v=8" />
+    <link rel="stylesheet" href="./styles.css?v=9" />
   </head>
   <body>
     <div class="app-shell">
@@ -39,6 +39,7 @@
           <button class="icon-button menu-button" id="open-sidebar" aria-label="Open menu">☰</button>
           <div class="mobile-brand">NELA</div>
           <div class="connection-status"><span class="status-dot" id="status-dot"></span><span id="connection-label">Checking local AI…</span><span class="separator">·</span><span id="model-label">Ollama</span></div>
+          <button class="top-signin" id="open-cloud-top" type="button">Sign in</button>
           <button class="icon-button top-more" aria-label="More options">···</button>
         </header>
 
@@ -103,26 +104,29 @@
         <section class="cloud-dialog" role="dialog" aria-modal="true" aria-labelledby="cloud-title">
           <button class="icon-button cloud-close" id="close-cloud" aria-label="Close cloud storage settings">×</button>
           <p class="eyebrow">NELA STORAGE</p>
-          <h2 id="cloud-title">Your data, synced</h2>
-          <p class="cloud-intro">Supabase keeps your full NELA history, notes, and reminders available across devices. When a connection returns, NELA syncs pending data automatically and clears older local copies. The offline cache keeps the latest 20 messages, 10 notes, and pending reminders.</p>
+          <h2 id="cloud-title">Sign in to NELA</h2>
+          <p class="cloud-intro">Enter your email and NELA will send you a secure sign-in link. Signing in turns on online search and syncs your NELA data across devices. Your small offline copy stays on this device.</p>
           <div class="cloud-status" id="cloud-status" role="status">Cloud storage is not configured.</div>
+          <form id="cloud-signin-form" class="cloud-form">
+            <label>Email address<input id="cloud-email" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+            <button class="primary-button" type="submit">Email me a sign-in link</button>
+          </form>
+          <details class="cloud-advanced">
+            <summary>Advanced connection settings</summary>
           <form id="cloud-config-form" class="cloud-form">
             <label>Supabase project URL<input id="supabase-url" type="url" autocomplete="url" required /></label>
             <label>Publishable key<input id="supabase-key" type="text" autocomplete="off" spellcheck="false" placeholder="sb_publishable_… or legacy anon key" required /></label>
             <button class="primary-button" type="submit">Save connection</button>
           </form>
-          <form id="cloud-signin-form" class="cloud-form">
-            <label>Email for sign-in link<input id="cloud-email" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
-            <button class="primary-button" type="submit">Email me a sign-in link</button>
-          </form>
+          <p class="cloud-footnote">NELA is already connected to its cloud project. Only change these settings if you are setting up a different Supabase project. Never enter a service-role or secret key here.</p>
+          </details>
           <div class="cloud-actions"><button class="tool-button" id="sync-cloud">Sync now</button><button class="tool-button" id="signout-cloud">Sign out of cloud</button></div>
-          <p class="cloud-footnote">Use the project's publishable key from Supabase Settings → API Keys. Never enter a service-role or secret key here. Cloud sync starts after you sign in and run the database migrations. Add the app's current URL under Supabase Auth → URL Configuration → Redirect URLs for email links to return here.</p>
         </section>
       </div>
     </div>
-    <script src="./local-store.js?v=8" defer></script>
-    <script src="./cloud-store.js?v=8" defer></script>
-    <script src="./app.js?v=8" defer></script>
+    <script src="./local-store.js?v=9" defer></script>
+    <script src="./cloud-store.js?v=9" defer></script>
+    <script src="./app.js?v=9" defer></script>
   </body>
 </html>
 

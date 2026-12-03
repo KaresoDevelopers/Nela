@@ -63,6 +63,11 @@ function updateCloudStatus(message = "") {
   const caption = $("#storage-caption");
   const status = $("#cloud-status");
   const memoryReadout = $("#memory-readout");
+  const topSignIn = $("#open-cloud-top");
+  if (topSignIn) {
+    topSignIn.textContent = ready ? "Cloud account" : "Sign in";
+    topSignIn.setAttribute("aria-label", ready ? "Open cloud account settings" : "Sign in to NELA cloud");
+  }
   if (ready) {
     const email = window.nelaCloud.user()?.email || "account connected";
     title.textContent = "Cloud sync connected";
@@ -139,6 +144,12 @@ async function loadStatus() {
 async function sendMessage() {
   const text = messageInput.value.trim();
   if (!text || sendButton.disabled) return;
+  if (onlineMode && !window.nelaCloud.ready()) {
+    openCloudDialog();
+    updateCloudStatus("Sign in with your email to use online search and cloud sync.");
+    toast("Sign in to NELA to search online.");
+    return;
+  }
   showMessage("user", text);
   messageInput.value = "";
   messageInput.style.height = "auto";
@@ -253,9 +264,14 @@ document.querySelectorAll(".suggestion[data-prompt]").forEach((item) => item.add
 document.querySelectorAll(".suggestion[data-action]").forEach((item) => item.addEventListener("click", () => setView(item.dataset.action === "note" ? "notes" : "reminders")));
 $("#activate-voice").addEventListener("click", () => $("#voice-button").click());
 $("#online-toggle").addEventListener("click", () => {
+  if (!onlineMode && !window.nelaCloud.ready()) {
+    openCloudDialog();
+    updateCloudStatus("Sign in with your email to turn on online search and cloud sync.");
+    return;
+  }
   onlineMode = !onlineMode;
   onlineButton.setAttribute("aria-pressed", String(onlineMode));
-  toast(onlineMode ? "Web search is on. Sign in to NELA cloud first." : "Using local AI on the laptop.");
+  toast(onlineMode ? "Online search is on." : "Using local AI on the laptop.");
 });
 $("#open-sidebar").addEventListener("click", openSidebar);
 $("#close-sidebar").addEventListener("click", closeSidebar);
@@ -342,14 +358,17 @@ async function checkDueReminders() {
 }
 
 const cloudDialog = $("#cloud-dialog");
-$("#open-cloud").addEventListener("click", () => {
+function openCloudDialog() {
   const saved = window.nelaCloud.config();
   $("#supabase-url").value = saved.url || window.nelaCloud.DEFAULT_URL;
   $("#supabase-key").value = saved.key || "";
   updateCloudStatus();
   cloudDialog.classList.remove("hidden");
-  $("#supabase-key").focus();
-});
+  closeSidebar();
+  $("#cloud-email").focus();
+}
+$("#open-cloud").addEventListener("click", openCloudDialog);
+$("#open-cloud-top").addEventListener("click", openCloudDialog);
 $("#close-cloud").addEventListener("click", () => cloudDialog.classList.add("hidden"));
 cloudDialog.addEventListener("click", (event) => {
   if (event.target === cloudDialog) cloudDialog.classList.add("hidden");

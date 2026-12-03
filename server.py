@@ -15,7 +15,7 @@ import main as nela
 APP_DIR = Path(__file__).resolve().parent
 WEB_DIR = APP_DIR / "web"
 HOST = "127.0.0.1"
-PORT = 8765
+PORT = 8766
 MAX_BODY_BYTES = 256_000
 
 

@@ -42,11 +42,11 @@ Free cloud tiers have limits and may not support high usage indefinitely. A subs
 
 For the browser app on Windows, double-click `Start NELA.bat`. It starts the local server and opens NELA in your default browser. Keep the server window open while using the app.
 
-To start it manually, open a terminal in this project folder and run `python server.py`. Then open [http://127.0.0.1:8765](http://127.0.0.1:8765) in your normal laptop browser. The server binds to this computer only; the in-app preview browser may not be able to reach your computer's localhost.
+To start it manually, open a terminal in this project folder and run `python server.py`. Then open [http://127.0.0.1:8766](http://127.0.0.1:8766) in your normal laptop browser. The server binds to this computer only; the in-app preview browser may not be able to reach your computer's localhost.
 
 For the command-line assistant, download the default model with `ollama pull llama3.2:3b`, then run `python main.py`.
 
-To open the browser app, keep Ollama running and start `python server.py` from this project folder. Then open [http://127.0.0.1:8765](http://127.0.0.1:8765) in Chrome or Edge and use the browser install control. The server binds to this computer only; this first installable build targets that computer browser profile, not a phone installation.
+To open the browser app, keep Ollama running and start `python server.py` from this project folder. Then open [http://127.0.0.1:8766](http://127.0.0.1:8766) in Chrome or Edge and use the browser install control. The server binds to this computer only; this first installable build targets that computer browser profile, not a phone installation.
 
 Set the `NELA_MODEL` environment variable before starting if you want to use another local model. The app sends chat requests to Ollama at `127.0.0.1` on this computer.
 
